@@ -79,51 +79,48 @@ function SidebarFeedbackButton() {
   );
 }
 
-function SampleShell({ children }: { children: ReactNode }) {
-  const report = usePathname().startsWith("/report/");
-  return (
-    <ToastProvider>
-      <div lang="en" className="app-canvas flex min-h-screen flex-col">
-        <header className="border-b border-[var(--offer-line)] bg-white print:hidden">
-          <nav aria-label="Sample interview" className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-4 sm:px-6">
-            <Link href="/" aria-label="OfferBuddy home"><Logo size="sm" /></Link>
-            <div className="flex flex-wrap gap-4 text-sm font-medium sm:ml-auto">
-              <Link href="/dashboard" className="text-slate-600 hover:text-blue-700">Dashboard</Link>
-              <Link href="/report/2" aria-current={report ? "page" : undefined} className="text-slate-600 hover:text-blue-700 aria-[current=page]:text-blue-700">
-                Interview Report
-              </Link>
-              <Link href="/review-book" aria-current={!report ? "page" : undefined} className="text-slate-600 hover:text-blue-700 aria-[current=page]:text-blue-700">
-                Review List
-              </Link>
-            </div>
-          </nav>
-        </header>
-        <main id="main-content">{children}</main>
-      </div>
-    </ToastProvider>
-  );
-}
-
 const sampleLinks = [
-  { href: "/dashboard", label: "工作台" },
-  { href: "/interview/1", label: "项目深挖" },
-  { href: "/interview/3", label: "在线编程" },
-  { href: "/minutes", label: "实战复盘" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/interview/new", label: "Start Interview" },
+  { href: "/interview/1", label: "Project Deep Dive" },
+  { href: "/interview/3", label: "Coding Practice" },
+  { href: "/minutes", label: "Interview Debrief" },
   { href: "/report/2", label: "Interview Report" },
   { href: "/review-book", label: "Review List" },
 ];
 
-function SampleNavigation() {
-  const pathname = usePathname().replace(/\/$/, "");
+function SampleShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname().replace(/\/$/, "") || "/dashboard";
+  const interview = pathname.startsWith("/interview/") && pathname !== "/interview/new";
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [pathname]);
   return (
-    <nav aria-label="演示导航" className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-b border-blue-100 bg-white px-4 py-3 text-sm font-medium">
-      {sampleLinks.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
-          className="text-slate-600 hover:text-blue-700 aria-[current=page]:text-blue-700">
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <ToastProvider>
+      <div className={`app-canvas flex flex-col ${interview ? "h-[100dvh] overflow-hidden" : "min-h-screen"}`}>
+        <header className="shrink-0 border-b border-blue-100 bg-white print:hidden">
+          <nav aria-label="Demo navigation" className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 text-sm font-medium sm:px-6">
+            <Link href="/dashboard" aria-label="OfferBuddy dashboard"><Logo size="sm" /></Link>
+            <button type="button" className="ml-auto rounded-lg border border-blue-100 px-3 py-1.5 text-blue-700 md:hidden" aria-expanded={menuOpen} aria-controls="demo-links" onClick={() => setMenuOpen(open => !open)}>
+              {menuOpen ? "Close" : "Menu"}
+            </button>
+            <div id="demo-links" className={`${menuOpen ? "flex" : "hidden"} w-full flex-wrap items-center gap-x-5 gap-y-3 md:flex md:w-auto md:flex-1`}>
+              {sampleLinks.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={pathname === href || (href === "/report/2" && pathname.startsWith("/report/")) ? "page" : undefined}
+                  className="text-slate-600 hover:text-blue-700 aria-[current=page]:font-semibold aria-[current=page]:text-blue-700"
+                >
+                  {label}
+                </Link>
+              ))}
+              <Link href="/overview" className="text-slate-600 hover:text-blue-700 lg:ml-auto">Overview</Link>
+            </div>
+          </nav>
+        </header>
+        <main id="main-content" className="flex min-h-0 flex-1 flex-col">{children}</main>
+      </div>
+    </ToastProvider>
   );
 }
 
@@ -258,10 +255,9 @@ function AppShellInner({ children }: { children: ReactNode }) {
         </nav>
 
         <main id="main-content" className={s.main}>
-          {DEMO_MODE && <SampleNavigation />}
           {children}
         </main>
-        {!DEMO_MODE ? <OnboardingModal /> : null}
+        <OnboardingModal />
       </div>
   );
 }
@@ -273,7 +269,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
     // Remove credentials saved by older versions even for already signed-in users.
     loadRememberedLogin();
   }, []);
-  if (DEMO_MODE && (pathname.startsWith("/report/") || pathname.startsWith("/review-book"))) {
+  const route = pathname.replace(/\/$/, "") || "/dashboard";
+  const isSample = sampleLinks.some(item => item.href === route)
+    || route.startsWith("/interview/") || route.startsWith("/report/")
+    || ["/overview", "/history", "/usage", "/growth", "/resume/upload"].includes(route);
+  if (DEMO_MODE && isSample) {
     return <SampleShell>{children}</SampleShell>;
   }
   const bare =
@@ -296,7 +296,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
               : "flex h-full min-h-0 flex-1 flex-col"
           }
         >
-          {DEMO_MODE && fullscreen && <SampleNavigation />}
           {children}
         </div>
       </ToastProvider>

@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { DEMO_MODE } from "@/lib/demo";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -39,6 +41,7 @@ type HistoryRes = {
 };
 
 function modeLabel(item: HistoryItem): string {
+  if (DEMO_MODE) return item.session_id === 1 ? "Project Deep Dive" : item.session_id === 3 ? "Coding Practice" : "Full Interview";
   if (item.mode === "full") return "全流程混合面";
   const typeLabel: Record<string, string> = {
     project: "项目深挖",
@@ -109,10 +112,10 @@ export default function HistoryPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            面试记录
+            {DEMO_MODE ? "Interview History" : "面试记录"}
           </h1>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            回看每场面试，复盘进步。可按目标岗位 / 企业筛选
+            {DEMO_MODE ? "Find past interviews by role, company, or status." : "回看每场面试，复盘进步。可按目标岗位 / 企业筛选"}
           </p>
         </div>
       </div>
@@ -124,7 +127,7 @@ export default function HistoryPage() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="搜索关键词"
+          placeholder={DEMO_MODE ? "Search interviews" : "搜索关键词"}
           className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-700 dark:bg-zinc-950"
         />
         <select
@@ -132,26 +135,26 @@ export default function HistoryPage() {
           onChange={(e) => setStatus(e.target.value)}
           className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-sky-400 dark:border-zinc-700 dark:bg-zinc-950"
         >
-          <option value="">全部状态</option>
-          <option value="finished">已结束</option>
-          <option value="active">进行中</option>
-          <option value="abandoned">已退出</option>
-          <option value="failed">规划失败</option>
+          <option value="">{DEMO_MODE ? "All statuses" : "全部状态"}</option>
+          <option value="finished">{DEMO_MODE ? "Completed" : "已结束"}</option>
+          <option value="active">{DEMO_MODE ? "In progress" : "进行中"}</option>
+          <option value="abandoned">{DEMO_MODE ? "Exited" : "已退出"}</option>
+          <option value="failed">{DEMO_MODE ? "Setup failed" : "规划失败"}</option>
         </select>
         <input
           value={targetRole}
           onChange={(e) => setTargetRole(e.target.value)}
-          placeholder="目标岗位，如 Java 后端"
+          placeholder={DEMO_MODE ? "Role" : "目标岗位，如 Java 后端"}
           className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-sky-400 dark:border-zinc-700 dark:bg-zinc-950"
         />
         <input
           value={targetCompany}
           onChange={(e) => setTargetCompany(e.target.value)}
-          placeholder="目标企业，如 腾讯"
+          placeholder={DEMO_MODE ? "Company" : "目标企业，如 腾讯"}
           className="h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-sky-400 dark:border-zinc-700 dark:bg-zinc-950"
         />
         <button type="submit" className={btnCls("primary", "md", "h-10")}>
-          筛选
+          {DEMO_MODE ? "Filter" : "筛选"}
         </button>
       </form>
 
@@ -163,7 +166,7 @@ export default function HistoryPage() {
             <span className="typing-dot" />
             <span className="typing-dot" />
             <span className="typing-dot" />
-            加载中
+            {DEMO_MODE ? "Loading…" : "加载中"}
           </div>
         </div>
       )}
@@ -171,9 +174,9 @@ export default function HistoryPage() {
       {items !== null && items.length === 0 && (
         <EmptyState
           icon={<IconHistory className="h-10 w-10" />}
-          title="没有匹配的面试记录"
-          desc="换个筛选条件，或开始你的下一场模拟面试"
-          action={<ButtonLink href="/interview/new">开始面试</ButtonLink>}
+          title={DEMO_MODE ? "No matching interviews" : "没有匹配的面试记录"}
+          desc={DEMO_MODE ? "Try another filter or start a new interview." : "换个筛选条件，或开始你的下一场模拟面试"}
+          action={<ButtonLink href="/interview/new">{DEMO_MODE ? "Start interview" : "开始面试"}</ButtonLink>}
         />
       )}
 
@@ -181,7 +184,7 @@ export default function HistoryPage() {
         {items?.map((item, i) => (
           <Card
             key={item.session_id}
-            className="animate-fade-up flex items-center justify-between px-5 py-4"
+            className="animate-fade-up flex flex-wrap items-center justify-between gap-3 px-5 py-4"
             style={{ animationDelay: `${Math.min(i * 0.04, 0.3)}s` }}
           >
             <div className="flex min-w-0 items-center gap-3.5">
@@ -198,20 +201,20 @@ export default function HistoryPage() {
                     {modeLabel(item)}
                   </span>
                   {item.status === "finished" ? (
-                    <Badge tone="zinc">已结束</Badge>
+                    <Badge tone="zinc">{DEMO_MODE ? "Completed" : "已结束"}</Badge>
                   ) : item.status === "abandoned" ? (
-                    <Badge tone="amber">已退出</Badge>
+                    <Badge tone="amber">{DEMO_MODE ? "Exited" : "已退出"}</Badge>
                   ) : item.status === "failed" ? (
-                    <Badge tone="red">规划失败</Badge>
+                    <Badge tone="red">{DEMO_MODE ? "Setup failed" : "规划失败"}</Badge>
                   ) : (
-                    <Badge tone="emerald">进行中</Badge>
+                    <Badge tone="emerald">{DEMO_MODE ? "In progress" : "进行中"}</Badge>
                   )}
                   {item.target_role ? <Badge tone="sky">{item.target_role}</Badge> : null}
                   {item.target_company ? <Badge tone="zinc">{item.target_company}</Badge> : null}
                 </div>
                 <div className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
-                  {fmtTime(item.started_at)} · 已回答 {item.rounds_used} 轮
-                  {item.finished_at && ` · 结束于 ${fmtTime(item.finished_at)}`}
+                  {fmtTime(item.started_at)} · {DEMO_MODE ? `${item.rounds_used} answers` : `已回答 ${item.rounds_used} 轮`}
+                  {item.finished_at && (DEMO_MODE ? ` · Completed ${fmtTime(item.finished_at)}` : ` · 结束于 ${fmtTime(item.finished_at)}`)}
                 </div>
               </div>
             </div>
@@ -220,21 +223,21 @@ export default function HistoryPage() {
                 href={`/report/${item.session_id}`}
                 className="inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-sky-600 transition-colors hover:bg-sky-50 dark:text-sky-400"
               >
-                查看报告 <IconArrowRight className="h-3 w-3" />
+                {DEMO_MODE ? "View report" : "查看报告"} <IconArrowRight className="h-3 w-3" />
               </Link>
             ) : item.status === "abandoned" || item.status === "failed" ? (
               <Link
                 href="/interview/new"
                 className="inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-50 dark:text-zinc-400"
               >
-                再开一场 <IconArrowRight className="h-3 w-3" />
+                {DEMO_MODE ? "Try again" : "再开一场"} <IconArrowRight className="h-3 w-3" />
               </Link>
             ) : (
               <Link
                 href={`/interview/${item.session_id}`}
                 className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-sky-500"
               >
-                继续面试 <IconArrowRight className="h-3 w-3" />
+                {DEMO_MODE ? "Resume" : "继续面试"} <IconArrowRight className="h-3 w-3" />
               </Link>
             )}
           </Card>
@@ -249,7 +252,7 @@ export default function HistoryPage() {
             className={btnCls("secondary", "sm")}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            上一页
+            {DEMO_MODE ? "Previous" : "上一页"}
           </button>
           <span className="text-xs text-zinc-500">
             {data.page} / {data.total_pages} · 共 {data.total} 场
@@ -260,7 +263,7 @@ export default function HistoryPage() {
             className={btnCls("secondary", "sm")}
             onClick={() => setPage((p) => p + 1)}
           >
-            下一页
+            {DEMO_MODE ? "Next" : "下一页"}
           </button>
         </div>
       )}

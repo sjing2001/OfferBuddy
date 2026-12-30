@@ -1,5 +1,8 @@
 "use client";
 
+import { SampleDebrief } from "@/components/demo/Insights";
+import { DEMO_MODE } from "@/lib/demo";
+
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -131,6 +134,10 @@ function scoreTone(score: number | null | undefined): "emerald" | "sky" | "amber
 }
 
 export default function MinutesPage() {
+  return DEMO_MODE ? <SampleDebrief /> : <MinutesPageContent />;
+}
+
+function MinutesPageContent() {
   return (
     <Suspense>
       <MinutesStudio />

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      lang="zh-CN"
+      lang={DEMO_MODE ? "en" : "zh-CN"}
       className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">

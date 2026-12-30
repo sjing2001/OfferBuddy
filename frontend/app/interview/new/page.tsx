@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeSetup } from "@/components/demo/PracticeSetup";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
@@ -26,7 +28,7 @@ import {
   btnCls,
 } from "@/components/ui";
 import { ApiError, api, userStorageKey } from "@/lib/api";
-import { withBase } from "@/lib/demo";
+import { DEMO_MODE, withBase } from "@/lib/demo";
 import s from "./new.module.css";
 
 type Resume = { id: number; filename: string; is_sample?: boolean };
@@ -1378,6 +1380,10 @@ function NewInterviewForm() {
 }
 
 export default function NewInterviewPage() {
+  return DEMO_MODE ? <PracticeSetup /> : <NewInterviewPageContent />;
+}
+
+function NewInterviewPageContent() {
   return (
     <Suspense>
       <NewInterviewForm />

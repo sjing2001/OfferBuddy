@@ -4,20 +4,18 @@ export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "1";
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
 export const DEMO_TOKEN = "demo.eyJzdWIiOiIxIn0.demo";
 
-export const DEMO_RESUME_TEXT = `林远航 · Java 后端开发工程师（示例简历）
+export const DEMO_RESUME_TEXT = `Alex Chen · Java Backend Engineer
 
-【求职意向】Java 后端开发 / 分布式系统研发
-【专业技能】Java / Spring Boot / MyBatis / MySQL / Redis / Kafka / 分布式锁 / Docker / Linux
+Skills: Java, Spring Boot, MySQL, Redis, Kafka, Docker, Linux
 
-【核心项目经历】
-1. 高并发秒杀与优惠券核心链路（黑马点评高并发改造）
-   - 使用 Redis Lua 脚本实现原子库存预扣与一人一单防超卖，将核心接口峰值 QPS 提升至 1.2w+。
-   - 引入 Kafka 异步削峰落单，配合本地消息表与定时对账补偿任务解决缓存与数据库最终一致性问题。
-   - 针对热点商户与秒杀商品设计多级缓存 + 逻辑过期策略，避免缓存击穿与雪崩。
+Flash sale platform
+- Reserved inventory atomically with Redis Lua scripts and limited each account to one order.
+- Used Kafka to absorb traffic spikes and an outbox to reconcile missing orders.
+- Cached product details locally to reduce load on Redis.
 
-2. 企业级智能客服 RAG 知识平台
-   - 基于文档切分、向量检索与关键词重排构建企业知识库问答流水线，提升长尾问题命中率。
-   - 接入流式 SSE 输出与多轮会话上下文压缩，降低平均首字响应延迟至 800ms 以内。`;
+Customer support search
+- Indexed support articles using semantic search and keyword reranking.
+- Streamed responses and summarized long conversations to reduce latency.`;
 
 /** 为根路径静态资源或原生跳转补齐 GitHub Pages basePath（本地开发时 BASE_PATH 为空，原样返回） */
 export function withBase(path: string): string {
@@ -25,84 +23,83 @@ export function withBase(path: string): string {
   return `${BASE_PATH}${path}`;
 }
 
-const nowIso = "2026-12-04T12:20:00.000Z";
+const nowIso = new Date().toISOString();
 
 const DEMO_USER = {
   id: 1,
-  username: "林远航（演示模式）",
+  username: "Alex Chen",
   is_admin: false,
   platform_quota: 5,
   feishu_bound: false,
   feishu_name: "",
 };
 
-const DEMO_RESUMES = [
+export const DEMO_RESUMES = [
   {
     id: 1,
-    filename: "林远航_Java后端开发简历.pdf",
+    filename: "Alex-Chen-Resume.pdf",
     created_at: nowIso,
     has_file: true,
     is_sample: false,
     profile: {
-      name: "林远航",
-      intended_role: "Java 后端开发",
-      skills: ["Java", "Spring Boot", "Redis", "MySQL", "Kafka", "分布式锁", "Docker"],
-      projects: ["高并发秒杀与优惠券核心链路", "企业级智能客服 RAG 知识平台"],
+      name: "Alex Chen",
+      intended_role: "Java Backend Engineer",
+      skills: ["Java", "Spring Boot", "Redis", "MySQL", "Kafka", "Distributed locks", "Docker"],
+      projects: ["Flash sale platform", "Customer support search"],
     },
   },
 ];
 
-const DEMO_CATALOG = {
+export const DEMO_CATALOG = {
   categories: [
     {
-      name: "后端开发",
+      name: "Backend Engineering",
       roles: [
-        { id: "java_backend", name: "Java 后端" },
-        { id: "go_backend", name: "Go 后端" },
-        { id: "cpp_backend", name: "C++ 后端" },
-        { id: "python_backend", name: "Python 后端" },
+        { id: "java_backend", name: "Java Backend" },
+        { id: "go_backend", name: "Go Backend" },
+        { id: "cpp_backend", name: "C++ Backend" },
+        { id: "python_backend", name: "Python Backend" },
       ],
     },
     {
-      name: "前端开发",
+      name: "Frontend Engineering",
       roles: [
-        { id: "frontend", name: "Web 前端" },
-        { id: "fullstack", name: "全栈开发" },
+        { id: "frontend", name: "Web Frontend" },
+        { id: "fullstack", name: "Full Stack" },
       ],
     },
     {
-      name: "算法与 AI",
+      name: "Algorithms and AI",
       roles: [
-        { id: "llm_app", name: "大模型应用开发" },
-        { id: "rec_algo", name: "推荐算法" },
+        { id: "llm_app", name: "LLM Applications" },
+        { id: "rec_algo", name: "Recommendation Systems" },
       ],
     },
     {
-      name: "测试与运维",
+      name: "Quality and Operations",
       roles: [
-        { id: "qa_dev", name: "测试开发" },
-        { id: "sre", name: "SRE 运维开发" },
+        { id: "qa_dev", name: "Test Engineering" },
+        { id: "sre", name: "Site Reliability" },
       ],
     },
   ],
   companies: [
-    { id: "bytedance", name: "字节跳动" },
-    { id: "tencent", name: "腾讯" },
-    { id: "alibaba", name: "阿里巴巴" },
-    { id: "meituan", name: "美团" },
-    { id: "pdd", name: "拼多多" },
-    { id: "baidu", name: "百度" },
-    { id: "jd", name: "京东" },
-    { id: "kuaishou", name: "快手" },
-    { id: "huawei", name: "华为" },
-    { id: "xiaohongshu", name: "小红书" },
-    { id: "mihoyo", name: "米哈游" },
-    { id: "ant", name: "蚂蚁集团" },
+    { id: "bytedance", name: "ByteDance" },
+    { id: "tencent", name: "Tencent" },
+    { id: "alibaba", name: "Alibaba" },
+    { id: "meituan", name: "Meituan" },
+    { id: "pdd", name: "PDD" },
+    { id: "baidu", name: "Baidu" },
+    { id: "jd", name: "JD.com" },
+    { id: "kuaishou", name: "Kuaishou" },
+    { id: "huawei", name: "Huawei" },
+    { id: "xiaohongshu", name: "RedNote" },
+    { id: "mihoyo", name: "miHoYo" },
+    { id: "ant", name: "Ant Group" },
   ],
 };
 
-const DEMO_QUESTION =
-  "你简历里提到用 Redis + 消息队列处理秒杀库存。如果 Redis 已经预扣成功，但订单消息在投递前服务宕机导致丢失，你会如何检测这种状态不一致，并设计可靠的补偿链路？";
+const DEMO_QUESTION = sampleReport.report.per_question[0].question;
 
 const DEMO_CODE =
   "def twoSum(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        other = target - num\n        if other in seen:\n            return [seen[other], i]\n        seen[num] = i";
@@ -113,51 +110,51 @@ const DEMO_SESSION_1 = {
   stage: "ASKING",
   mode: "full",
   type: "full",
-  target_role: "Java 后端",
-  target_company: "字节跳动",
+  target_role: "Java Backend",
+  target_company: "ByteDance",
   version: 5,
   processing: false,
   rounds_used: 3,
   total_rounds: 9,
   adaptive_rounds: true,
-  adaptive_reason: "检测到简历含 2 个高并发项目及「Redis / Kafka / MySQL」复杂技术栈，已自适应规划 9 轮并强化项目深挖",
+  adaptive_reason: "This nine-round interview focuses on your Redis, Kafka, and MySQL projects.",
   intro_done: true,
   answered_total: 4,
   total_questions: 6,
   current_question_index: 2,
   current_question_type: "project",
-  current_question_topic: "秒杀库存扣减与消息一致性",
+  current_question_topic: "Inventory and message consistency",
   current_followup_round: 1,
   current_stage_key: "project",
-  current_stage_label: "项目深挖",
+  current_stage_label: "Project Deep Dive",
   current_stage_index: 2,
   current_stage_total: 3,
   completed_steps: 2,
   total_steps: 7,
   stages: [
-    { key: "intro", label: "开场自我介绍", total: 1, completed: 1, status: "done" },
-    { key: "project", label: "项目深挖", total: 3, completed: 1, status: "active" },
-    { key: "ba_gu", label: "技术问答", total: 2, completed: 0, status: "pending" },
-    { key: "coding", label: "手撕算法", total: 1, completed: 0, status: "pending" },
-    { key: "hr", label: "综合 / HR", total: 1, completed: 0, status: "pending" },
+    { key: "intro", label: "Introduction", total: 1, completed: 1, status: "done" },
+    { key: "project", label: "Project Deep Dive", total: 3, completed: 1, status: "active" },
+    { key: "ba_gu", label: "Technical Q&A", total: 2, completed: 0, status: "pending" },
+    { key: "coding", label: "Coding", total: 1, completed: 0, status: "pending" },
+    { key: "hr", label: "Behavioral", total: 1, completed: 0, status: "pending" },
   ],
   topics: [
-    "高并发秒杀架构",
-    "秒杀库存扣减与消息一致性",
-    "RAG 检索召回优化",
-    "MySQL MVCC 与锁机制",
-    "两数之和",
-    "HR 综合",
+    "Flash sale architecture",
+    "Inventory and message consistency",
+    "Retrieval quality",
+    "MySQL MVCC and locks",
+    "Two Sum",
+    "Behavioral interview",
   ],
   history: [
     {
       role: "interviewer",
-      text: "你好远航，欢迎参加字节跳动 Java 后端模拟面试。先花 1 分钟介绍一下自己和最有代表性的项目吧。",
+      text: "Welcome, Alex. Tell me about yourself and a project you are proud of.",
       stage: "INTRO",
     },
     {
       role: "candidate",
-      text: "面试官你好，我是林远航，主攻 Java 后端与高并发系统。最近主导设计了秒杀与优惠券核心链路，用 Redis Lua 预扣配合 Kafka 异步落单将峰值 QPS 提升到 1.2w。",
+      text: "I am Alex, a Java backend engineer. I built a flash sale platform using Redis for reservations and Kafka for order processing.",
       stage: "INTRO",
     },
     {
@@ -173,35 +170,37 @@ const DEMO_SESSION_3 = {
   ...DEMO_SESSION_1,
   session_id: 3,
   rounds_used: 6,
+  answered_total: 7,
+  current_followup_round: 0,
   current_question_index: 5,
   current_question_type: "coding",
-  current_question_topic: "两数之和",
+  current_question_topic: "Two Sum",
   current_stage_key: "coding",
-  current_stage_label: "手撕算法",
+  current_stage_label: "Coding",
   current_stage_index: 1,
   current_stage_total: 1,
   completed_steps: 5,
   stages: [
-    { key: "intro", label: "开场自我介绍", total: 1, completed: 1, status: "done" },
-    { key: "project", label: "项目深挖", total: 3, completed: 3, status: "done" },
-    { key: "ba_gu", label: "技术问答", total: 2, completed: 2, status: "done" },
-    { key: "coding", label: "手撕算法", total: 1, completed: 0, status: "active" },
-    { key: "hr", label: "综合 / HR", total: 1, completed: 0, status: "pending" },
+    { key: "intro", label: "Introduction", total: 1, completed: 1, status: "done" },
+    { key: "project", label: "Project Deep Dive", total: 3, completed: 3, status: "done" },
+    { key: "ba_gu", label: "Technical Q&A", total: 2, completed: 2, status: "done" },
+    { key: "coding", label: "Coding", total: 1, completed: 0, status: "active" },
+    { key: "hr", label: "Behavioral", total: 1, completed: 0, status: "pending" },
   ],
   history: [
     {
       role: "interviewer",
-      text: "接下来进入手撕算法环节，请在右侧编辑器完成「两数之和」，点击运行可校验示例用例。",
+      text: "Solve Two Sum in the editor. Select Run to see a simulated test result.",
       stage: "ASKING",
     },
   ],
   current_coding: {
     slug: "two-sum",
-    title: "两数之和",
+    title: "Two Sum",
     difficulty: "Easy",
-    tags: ["数组", "哈希表"],
+    tags: ["Arrays", "Hash tables"],
     description_html:
-      "<p>给定一个整数数组 <code>nums</code> 和一个整数目标值 <code>target</code>，请你在该数组中找出 <strong>和为目标值</strong> <code>target</code> 的那两个整数，并返回它们的数组下标。</p><p><strong>示例 1：</strong></p><pre>输入：nums = [2, 7, 11, 15], target = 9\n输出：[0, 1]</pre><p><strong>进阶：</strong>你可以想出一个时间复杂度小于 O(n²) 的算法吗？</p>",
+      "<p>Given an array of integers <code>nums</code> and a target <code>target</code>, return the indices of two distinct elements whose sum equals the target.</p><p><strong>Example</strong></p><pre>Input: nums = [2, 7, 11, 15], target = 9\nOutput: [0, 1]</pre><p><strong>Follow-up</strong>Can you solve this in less than O(n²) time?</p>",
     method: "twoSum",
     params: ["nums", "target"],
     template: DEMO_CODE,
@@ -213,20 +212,20 @@ const DEMO_SESSION_3 = {
         go: "func twoSum(nums []int, target int) []int {\n    return []int{0, 1}\n}",
       },
       scratch: {
-        python: "import sys\n# ACM 手撕模式示例\n",
+        python: "import sys\n# Read the input and print the two indices\n",
       },
     },
     examples: [{ args: [[2, 7, 11, 15], 9], expected: [0, 1] }],
   },
 };
 
-const DEMO_MINUTES_RECORDINGS = [
+export const DEMO_MINUTES_RECORDINGS = [
   {
     id: 101,
-    title: "字节跳动 · 后端研发一面实战录音",
-    company: "字节跳动",
-    target_role: "Java 后端开发",
-    interview_round: "技术一面",
+    title: "ByteDance · Backend interview",
+    company: "ByteDance",
+    target_role: "Java Backend Engineer",
+    interview_round: "First round",
     source: "mcp_import",
     has_audio: false,
     audio_mime: "audio/mp3",
@@ -238,53 +237,53 @@ const DEMO_MINUTES_RECORDINGS = [
     overall_score: 8.4,
     grade: "A-",
     transcript_preview:
-      "面试官：我看你简历里做了秒杀系统的缓存一致性，能详细讲讲大促峰值下怎么防止超卖和热点 Key 打垮 Redis 吗？",
+      "Interviewer: How did you prevent overselling and protect Redis during a flash sale?",
     transcript:
-      "面试官：我看你简历里做了秒杀系统的缓存一致性，能详细讲讲大促峰值下怎么防止超卖和热点 Key 打垮 Redis 吗？\n候选人：我们通过 Redis Lua 脚本原子预扣库存，热点商品配合本地 Caffeine 缓存与请求合并，订单落库走 Kafka 异步削峰并结合本地消息表兜底。",
+      "Interviewer: How did you prevent overselling and protect Redis during a flash sale?\nCandidate: We used a Redis Lua script to reserve inventory atomically, cached popular products, and queued orders through Kafka.",
     analysis: {
       overall_score: 8.4,
       grade: "A-",
       summary:
-        "整体技术视野扎实，高并发项目表达清晰有条理，能主动从架构取舍切入。在极端故障恢复和压测指标量化上还有提分空间。",
-      interviewer_style: "深挖型 · 偏好线上故障与边界场景追问",
+        "You explained the architecture and trade-offs clearly. Describe how you tested recovery and quantify the results.",
+      interviewer_style: "Focus on production failures and edge cases",
       dimensions: [
-        { name: "项目架构深度", score: 8.8, comment: "对秒杀链路与削峰方案阐述透彻，具备真实落地细节" },
-        { name: "技术原理功底", score: 8.3, comment: "Redis / MySQL 底层机制回答准确，锁粒度和日志细节清晰" },
-        { name: "边界与容错思维", score: 7.7, comment: "提到了补偿对账，可进一步补充极端雪崩降级预案" },
-        { name: "表达结构化", score: 8.6, comment: "善用总-分结构，结论前置，沟通流畅自然" },
+        { name: "System design", score: 8.8, comment: "Clear explanation of traffic smoothing." },
+        { name: "Technical depth", score: 8.3, comment: "Good explanation of locking and transaction logs." },
+        { name: "Fault tolerance", score: 7.7, comment: "Explain the fallback plan for a cache outage." },
+        { name: "Communication", score: 8.6, comment: "Lead with the conclusion and support it with examples." },
       ],
       qa_items: [
         {
           index: 1,
-          question: "秒杀场景下 Redis 预扣成功但 MQ 投递失败如何保障最终一致？",
-          topic: "分布式事务与补偿机制",
-          candidate_answer_summary: "采用本地消息表 + 定时对账任务扫描超时记录，消费端基于订单号做幂等校验。",
+          question: "How do you recover a reservation if publishing the order fails?",
+          topic: "Distributed transactions",
+          candidate_answer_summary: "Use an outbox, reconcile expired reservations, and deduplicate by order ID.",
           score: 8.6,
-          strengths: ["覆盖幂等与定时补偿闭环", "准确区分了可重试与需回补状态"],
-          issues: ["未提及对账任务与正常消费并发执行时的防重锁策略"],
+          strengths: ["Covered retries and recovery", "Distinguished retries from stock releases"],
+          issues: ["Explain what happens when two workers process the same order."],
           better_answer:
-            "补充说明通过状态机 CAS 更新（PENDING → COMMITTED / ROLLBACK）避免对账与消费并发冲突，并给出超时阈值与死信告警指标。",
+            "Use a conditional status update to let one worker win. Set a timeout and monitor failed deliveries.",
         },
         {
           index: 2,
-          question: "MySQL 聚簇索引与二级索引回表代价如何优化？",
-          topic: "MySQL 索引与执行计划",
-          candidate_answer_summary: "通过覆盖索引、最左前缀匹配和索引下推（ICP）减少回表 IO。",
+          question: "How can you reduce lookups from a secondary index in MySQL?",
+          topic: "MySQL query plans",
+          candidate_answer_summary: "Use covering indexes, leftmost prefixes, and index condition pushdown.",
           score: 8.2,
-          strengths: ["准确解释了覆盖索引与 ICP 生效条件"],
-          issues: ["可结合实际慢查询 EXPLAIN 案例说明优化前后耗时对比"],
+          strengths: ["Explained when covering indexes help."],
+          issues: ["Compare query plans before and after the change."],
           better_answer:
-            "结合业务订单查询案例，说明联合索引字段顺序设计及优化后扫描行数从 12w 降至 300 行的真实收益。",
+            "Show how ordering the columns of a composite index changes the number of rows scanned.",
         },
       ],
-      highlights: ["高并发链路表述有真实压测数据支撑", "面对追问反应沉稳，能快速拆解异常分支"],
-      gaps: ["极端故障下的降级与监控告警阈值表述偏少", "部分八股题缺少与业务场景的结合"],
-      followup_risks: ["二面大概率继续深挖热点 Key 拆分方案与分库分表路由策略"],
+      highlights: ["Supported the design with load test results.", "Responded clearly to follow-up questions."],
+      gaps: ["Specify alert thresholds and fallback behavior.", "Connect concepts with real systems."],
+      followup_risks: ["Expect questions about hot keys and sharding."],
       next_actions: [
         {
-          title: "针对性补强故障降级与对账并发",
-          detail: "用「专项专场 · 项目拷打」模拟 1 轮极端故障追问",
-          focus_topic: "秒杀对账并发控制与缓存雪崩降级",
+          title: "Practice concurrent recovery",
+          detail: "Try the project interview and explain how to handle an outage.",
+          focus_topic: "Recovery and cache failures",
         },
       ],
     },
@@ -292,10 +291,10 @@ const DEMO_MINUTES_RECORDINGS = [
   },
   {
     id: 102,
-    title: "美团 · 到店后端二面录音复盘",
-    company: "美团",
-    target_role: "Java 后端开发",
-    interview_round: "技术二面",
+    title: "Meituan · Backend interview",
+    company: "Meituan",
+    target_role: "Java Backend Engineer",
+    interview_round: "Second round",
     source: "browser_record",
     has_audio: false,
     audio_mime: "audio/webm",
@@ -306,8 +305,8 @@ const DEMO_MINUTES_RECORDINGS = [
     error_message: "",
     overall_score: 8.1,
     grade: "A-",
-    transcript_preview: "面试官：如果本地缓存与分布式缓存出现短暂不一致，业务侧可以接受怎样的容忍窗口？",
-    transcript: "面试官：如果本地缓存与分布式缓存出现短暂不一致，业务侧可以接受怎样的容忍窗口？",
+    transcript_preview: "Interviewer: How long can the local cache remain stale?",
+    transcript: "Interviewer: How long can the local cache remain stale?",
     analysis: null,
     created_at: nowIso,
   },
@@ -318,9 +317,9 @@ let demoSession1State = structuredClone(DEMO_SESSION_1);
 let demoFollowupTurn = 0;
 
 const DEMO_FOLLOWUPS = [
-  "思路很清晰，本地消息表加幂等对账能兜住大多数异常。继续深挖一步：如果大促高峰期定时对账任务扫描到一批超时订单，同时正常 Kafka 消费者恰好恢复并消费了同一笔消息，你的状态机和 Redis 回补逻辑怎么防止并发写乱库存？",
-  "答得不错，通过数据库状态机 CAS 终态仲裁很扎实。那我们切到下一个维度：如果秒杀瞬间某个爆款商品成为极端热点 Key，单分片 Redis 网卡打满，你在接入层和应用层会怎么拆分和限流降级？",
-  "非常好，这轮项目深挖的表现已经达到大厂一面高潜水平！你可以继续切换左侧「手撕算法」体验在线编程判题，或点击「面试报告」查看五维能力评估。",
+  "How would you handle a race between a recovery job and a Kafka consumer processing the same order?",
+  "One product is overwhelming a Redis shard. How would you distribute traffic and limit requests?",
+  "This concludes the project interview. Open Coding Practice or view the sample Interview Report.",
 ];
 
 export async function demoApi<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -338,11 +337,11 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
   if (cleanPath === "/api/resume") return DEMO_RESUMES as T;
   if (cleanPath === "/api/resume/sample") {
     return {
-      filename: "林远航_Java后端开发简历.pdf",
-      name: "林远航",
-      intended_role: "Java 后端开发",
+      filename: "Alex-Chen-Resume.pdf",
+      name: "Alex Chen",
+      intended_role: "Java Backend Engineer",
       skills: ["Java", "Spring Boot", "Redis", "MySQL", "Kafka"],
-      projects: ["高并发秒杀与优惠券核心链路", "企业级智能客服 RAG 知识平台"],
+      projects: ["Flash sale platform", "Customer support search"],
       preview_url: withBase("/promo/sample-resume.png"),
     } as T;
   }
@@ -352,9 +351,9 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
   if (cleanPath === "/api/meta/infer-role") {
     return {
       suggestions: [
-        { id: "java_backend", name: "Java 后端" },
-        { id: "go_backend", name: "Go 后端" },
-        { id: "llm_app", name: "大模型应用开发" },
+        { id: "java_backend", name: "Java Backend" },
+        { id: "go_backend", name: "Go Backend" },
+        { id: "llm_app", name: "LLM Applications" },
       ],
     } as T;
   }
@@ -363,16 +362,16 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
       available: true,
       day: nowIso,
       question: {
-        text: "大促秒杀场景下，如何设计高并发库存扣减与防超卖方案，并在极端宕机时保证最终一致性？",
-        company: { id: "bytedance", name: "字节跳动" },
-        roles: ["Java 后端"],
+        text: "How would you prevent overselling during a flash sale and recover inventory after a crash?",
+        company: { id: "bytedance", name: "ByteDance" },
+        roles: ["Java Backend"],
         difficulty: 4,
       },
     } as T;
   }
   if (cleanPath === "/api/interview/history") {
-    return {
-      items: [
+    const params = new URLSearchParams(path.split("?")[1]);
+    const items = [
         {
           session_id: 1,
           mode: "full",
@@ -406,20 +405,31 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
           question_count: 8,
           has_report: true,
         },
-      ],
-    } as T;
+      ].map(item => ({
+        ...item,
+        target_role: "Java Backend",
+        target_company: "ByteDance",
+      })).filter(item => {
+        const matches = (key: string, value: string) =>
+          value.toLowerCase().includes((params.get(key) ?? "").toLowerCase());
+        const name = item.session_id === 1 ? "Project Deep Dive" : item.session_id === 3 ? "Coding Practice" : "Full Interview";
+        return matches("q", name + " " + item.target_role + " " + item.target_company)
+          && matches("target_role", item.target_role) && matches("target_company", item.target_company)
+          && (!params.get("status") || params.get("status") === item.status);
+      });
+    return { items, total: items.length, page: 1, page_size: 10, total_pages: 1 } as T;
   }
   if (cleanPath === "/api/interview/growth") {
     return {
       session_count: 4,
       weak_topics: [
-        { topic: "分布式事务对账并发控制", avg_score: 7.4, count: 2 },
-        { topic: "高并发热点 Key 拆分与限流降级", avg_score: 7.6, count: 2 },
+        { topic: "Concurrent recovery", avg_score: 7.4, count: 2 },
+        { topic: "Hot keys and rate limits", avg_score: 7.6, count: 2 },
       ],
       points: [
-        { session_id: 10, started_at: "2026-11-18T10:00:00Z", overall: 6.9, dimension_scores: { 技术深度: 6.8, 项目理解: 7.2, 表达清晰度: 7.0, 边界思考: 6.4, 解决问题: 7.1 } },
-        { session_id: 11, started_at: "2026-11-24T10:00:00Z", overall: 7.5, dimension_scores: { 技术深度: 7.6, 项目理解: 7.8, 表达清晰度: 7.5, 边界思考: 7.0, 解决问题: 7.6 } },
-        { session_id: 12, started_at: "2026-11-30T10:00:00Z", overall: 8.1, dimension_scores: { 技术深度: 8.2, 项目理解: 8.4, 表达清晰度: 8.2, 边界思考: 7.5, 解决问题: 8.2 } },
+        { session_id: 10, started_at: "2026-11-18T10:00:00Z", overall: 6.9, dimension_scores: { "Technical depth": 6.8, "System design": 7.2, "Clarity": 7.0, "Edge cases": 6.4, "Problem solving": 7.1 } },
+        { session_id: 11, started_at: "2026-11-24T10:00:00Z", overall: 7.5, dimension_scores: { "Technical depth": 7.6, "System design": 7.8, "Clarity": 7.5, "Edge cases": 7.0, "Problem solving": 7.6 } },
+        { session_id: 12, started_at: "2026-11-30T10:00:00Z", overall: 8.1, dimension_scores: { "Technical depth": 8.2, "System design": 8.4, "Clarity": 8.2, "Edge cases": 7.5, "Problem solving": 8.2 } },
         { session_id: 2, started_at: nowIso, overall: 8.4, dimension_scores: sampleReport.report.dimension_scores },
       ],
     } as T;
@@ -434,7 +444,7 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
     } as T;
   }
   if (cleanPath.endsWith("/create-progress")) {
-    return { status: "ready", progress: 100, label: "演示题单已就绪", step: "ready" } as T;
+    return { status: "ready", progress: 100, label: "Sample questions are ready", step: "ready" } as T;
   }
   if (cleanPath === "/api/interview/session/1") return structuredClone(demoSession1State) as T;
   if (cleanPath === "/api/interview/session/3") return structuredClone(DEMO_SESSION_3) as T;
@@ -451,8 +461,8 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
   if (cleanPath.endsWith("/code/submit")) {
     return {
       judge: { final: "accepted", passed: 10, total: 10 },
-      review: { score: 9.0, summary: "哈希表一次遍历，时间复杂度 O(n)，边界处理干净。" },
-      message: "代码已通过全部 10 组随机对拍用例！时间复杂度 O(n)、空间复杂度 O(n)，实现简洁规范。",
+      review: { score: 9.0, highlight: "Single-pass lookup", issues: [], complexity: "O(n) time and O(n) space", optimization: "Check for a matching value before inserting the current index.", explanation: "Store each visited number and its index in a hash table." },
+      message: "Sample result: all ten tests passed.",
       stage: "FINISHED",
       status: "finished",
       finished: true,
@@ -473,7 +483,7 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
       last_error: "",
       last_tested_at: nowIso,
       token_expires_at: null,
-      tools: [{ name: "list_minutes", description: "拉取钉钉闪记列表" }],
+      tools: [{ name: "list_minutes", description: "List interview notes" }],
     } as T;
   }
   if (cleanPath === "/api/minutes/recordings") return DEMO_MINUTES_RECORDINGS as T;
@@ -492,18 +502,17 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
       platform_quota: 5,
       providers: [
         { id: "deepseek", name: "DeepSeek", models: ["deepseek-chat", "deepseek-reasoner"] },
-        { id: "openai", name: "OpenAI 兼容接口", models: ["gpt-4o-mini", "gpt-4o"] },
+        { id: "openai", name: "OpenAI-compatible API", models: ["gpt-4o-mini", "gpt-4o"] },
       ],
     } as T;
   }
-  if (cleanPath.startsWith("/api/usage")) {
+  if (cleanPath.startsWith("/api/usage") || cleanPath === "/api/settings/usage") {
     return {
-      total_tokens: 48260,
-      input_tokens: 34120,
-      output_tokens: 14140,
-      total_cost_cny: 0.42,
-      sessions: [],
-      daily: [],
+      total_input_tokens: 34120,
+      total_output_tokens: 14140,
+      total_cost_yuan: 0.42,
+      session_count: 3,
+      recent: [],
     } as T;
   }
   if (cleanPath.startsWith("/api/feishu")) {
@@ -543,11 +552,14 @@ export async function demoStreamPost(
   demoSession1State.answered_total += 1;
   demoSession1State.current_followup_round += 1;
   demoSession1State.version += 1;
+  if (demoFollowupTurn >= DEMO_FOLLOWUPS.length) {
+    Object.assign(demoSession1State, { stage: "FINISHED", status: "finished", completed_steps: 7 });
+  }
 
   handlers.onDone?.({
     message: reply,
-    stage: "ASKING",
-    status: "active",
-    finished: false,
+    stage: demoSession1State.stage,
+    status: demoSession1State.status,
+    finished: demoSession1State.status === "finished",
   });
 }

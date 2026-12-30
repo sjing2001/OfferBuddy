@@ -36,9 +36,9 @@
   <img src="https://img.shields.io/badge/Multi--Agent%20%2B%20GraphRAG%20%2B%20MCP-4F46E5" alt="Multi-Agent + GraphRAG + MCP">
 </p>
 
-> **🌐 在线功能预览**包含工作台、开练、模拟面试与复盘等页面交互。按「快速开始」部署后即可接入模型并运行完整流程。 [完整演示](https://sjing2001.github.io/OfferBuddy/) · [英文面试报告与间隔复习](https://sjing2001.github.io/OfferBuddy/report/2/)
+> **🌐 在线功能预览**包含工作台、开练、模拟面试与复盘等页面交互。按「快速开始」部署后即可接入模型并运行完整流程。 [英文工作台](https://sjing2001.github.io/OfferBuddy/) · [英文功能介绍](https://sjing2001.github.io/OfferBuddy/overview/) · [英文面试报告与间隔复习](https://sjing2001.github.io/OfferBuddy/report/2/)
 
-> **Fork extension** · [Try the English demo](https://sjing2001.github.io/OfferBuddy/report/2/) and select **Save** on any question. Open **Review List**, reveal the answer, and rate your recall to schedule the next review. Progress stays in your browser. The demo uses sample interview data and simulated judging results. [Original project](https://github.com/nickhuuu/OfferBuddy) · [Changes in this fork](https://github.com/sjing2001/OfferBuddy/pull/1)
+> **English demo** · [Open the dashboard](https://sjing2001.github.io/OfferBuddy/) to explore the sample interview, coding practice and debrief. In the [interview report](https://sjing2001.github.io/OfferBuddy/report/2/), select **Save** on any question. Open **Review List**, reveal the answer, and rate your recall to schedule the next review. Progress stays in your browser. The demo uses sample interview data and simulated judging results. [Original project](https://github.com/nickhuuu/OfferBuddy) · [Changes in this fork](https://github.com/sjing2001/OfferBuddy/pull/1)
 
 <br />
 

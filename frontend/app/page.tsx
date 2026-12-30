@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import DashboardPage from "./dashboard/page";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -360,6 +360,10 @@ function ProductPreview({
 }
 
 export default function Home() {
+  return DEMO_MODE ? <DashboardPage /> : <LandingPage />;
+}
+
+function LandingPage() {
   const router = useRouter();
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("register");
@@ -483,11 +487,7 @@ export default function Home() {
             ))}
           </nav>
           <div className={s.headerActions}>
-            {DEMO_MODE ? (
-              <button type="button" className={s.headerButton} onClick={() => router.push("/dashboard")}>
-                进入工作台
-              </button>
-            ) : loggedIn ? (
+            {loggedIn ? (
               <>
                 {feishuOn && (
                   <button type="button" className={s.headerFeishu} onClick={onFeishuClick}>
@@ -544,11 +544,7 @@ export default function Home() {
                 <button type="button" className={s.primary} onClick={startPractice}>
                   开始免费模拟面试 <IconArrowRight />
                 </button>
-                {DEMO_MODE ? (
-                  <Link href="/report/2" className={s.secondary} lang="en">
-                    Interview Report &amp; Review
-                  </Link>
-                ) : loggedIn ? (
+                {loggedIn ? (
                   <button
                     type="button"
                     className={s.secondary}

@@ -1,5 +1,7 @@
 "use client";
 
+import { DEMO_MODE } from "@/lib/demo";
+
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 import { IconSend } from "@/components/ui";
@@ -110,11 +112,11 @@ const AnswerComposer = forwardRef<AnswerComposerHandle, Props>(function AnswerCo
         }}
         rows={3}
         disabled={disabled || sending}
-        aria-label="回答输入框"
+        aria-label={DEMO_MODE ? "Your answer" : "回答输入框"}
         placeholder={
           voiceEnabled
             ? "输入回答，或点击麦克风录音转文字，确认后发送"
-            : "输入回答，Enter 发送"
+            : (DEMO_MODE ? "Type your answer and press Enter to send" : "输入回答，Enter 发送")
         }
         className="answer-input relative z-10 w-full resize-none bg-white text-sm text-zinc-900 caret-zinc-900 outline-none placeholder:text-zinc-400 [transform:translateZ(0)] dark:bg-zinc-900 dark:text-zinc-50 dark:caret-zinc-50"
       />
@@ -170,11 +172,11 @@ const AnswerComposer = forwardRef<AnswerComposerHandle, Props>(function AnswerCo
             if (canSend) onSend();
           }}
           disabled={!canSend}
-          title={voiceBusy ? "请先停止语音，确认文字后再发送" : "发送回答"}
+          title={voiceBusy ? "请先停止语音，确认文字后再发送" : (DEMO_MODE ? "Send answer" : "发送回答")}
           className="answer-send inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-40"
         >
           <IconSend className="h-4 w-4" />
-          发送
+          {DEMO_MODE ? "Send" : "发送"}
         </button>
       </div>
     </div>

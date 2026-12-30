@@ -1,5 +1,8 @@
 ﻿"use client";
 
+import { SampleResume } from "@/components/demo/PracticeSetup";
+import { DEMO_MODE } from "@/lib/demo";
+
 import SectionTabs from "@/components/SectionTabs";
 
 import { useEffect, useRef, useState } from "react";
@@ -32,6 +35,10 @@ type Resume = {
 const DEFAULT_KEY = "fa_default_resume_id";
 
 export default function UploadPage() {
+  return DEMO_MODE ? <SampleResume /> : <UploadPageContent />;
+}
+
+function UploadPageContent() {
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [resumes, setResumes] = useState<Resume[]>([]);

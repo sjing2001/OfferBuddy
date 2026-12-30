@@ -1,5 +1,7 @@
 "use client";
 
+import { DEMO_MODE } from "@/lib/demo";
+
 import InterviewAudioPlayer from "@/components/interview/InterviewAudioPlayer";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 
@@ -18,7 +20,7 @@ type Props = {
 
 function kindLabel(kind?: ChatMsg["kind"]) {
 
-  if (kind === "coding") return "算法";
+  if (kind === "coding") return (DEMO_MODE ? "Coding" : "算法");
   if (kind === "hr") return "HR";
   return null;
 }
@@ -27,7 +29,7 @@ export default function MessageTimeline({ messages, ttsAutoPlay, voiceEnabled = 
   if (messages.length === 0) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center text-sm text-zinc-400">
-        等待面试官开场…
+        {DEMO_MODE ? "Waiting for the interviewer…" : "等待面试官开场…"}
       </div>
     );
   }
@@ -48,7 +50,7 @@ export default function MessageTimeline({ messages, ttsAutoPlay, voiceEnabled = 
           >
             {m.role === "interviewer" && (
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[10px] font-bold text-white shadow-sm">
-                面
+                {DEMO_MODE ? "AI" : "面"}
               </div>
             )}
             <div

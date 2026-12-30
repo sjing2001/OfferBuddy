@@ -261,6 +261,9 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
       if (!fn[id]) fn[id] = fallbackFunctionTemplate(id, method, params);
       if (!sc[id]) sc[id] = FALLBACK_SCRATCH[id];
     }
+    if (DEMO_MODE) {
+      for (const id of Object.keys(sc)) sc[id] = sc[id].split("\n").filter(line => !/[\u4e00-\u9fff]/.test(line)).join("\n");
+    }
     return { function: fn, scratch: sc } as Record<CodingMode, Record<string, string>>;
   }, [problem.templates_by_mode, problem.templates, problem.template, problem.method, problem.params]);
 
@@ -421,17 +424,18 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
                 legacyDescriptionToHtml(problem.description || ""),
             }}
           />
+          {DEMO_MODE && <p className="mt-3 text-xs text-slate-500">Demo mode uses simulated test results.</p>}
           <div className="mt-4 space-y-2 rounded-lg border border-dashed border-zinc-300 p-3 text-xs text-zinc-500 dark:border-zinc-700">
             {mode === "function" ? (
               <p>
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">函数模式：</span>
-                请实现 <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">{problem.method}</code>
-                ，无需编写 main / 输入输出。
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">{DEMO_MODE ? "Function mode:" : "函数模式："}</span>
+                {DEMO_MODE ? "Implement " : "请实现 "}<code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">{problem.method}</code>
+                {DEMO_MODE ? ". No main function or input parsing is needed." : "，无需编写 main / 输入输出。"}
               </p>
             ) : (
               <pre className="whitespace-pre-wrap font-sans leading-relaxed">
                 {problem.io_hint ||
-                  "手撕模式：按 ACM 习惯读数字。数组先读 n 再读 n 个数，输出空格分隔即可。"}
+                  (DEMO_MODE ? "Read n, then n values and the target. Print the indices separated by a space." : "手撕模式：按 ACM 习惯读数字。数组先读 n 再读 n 个数，输出空格分隔即可。")}
               </pre>
             )}
           </div>
@@ -452,7 +456,7 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
                       : "text-zinc-600 dark:text-zinc-300"
                   }`}
                 >
-                  手撕
+                  {DEMO_MODE ? "Standard I/O" : "手撕"}
                 </button>
                 <button
                   type="button"
@@ -464,7 +468,7 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
                       : "text-zinc-600 dark:text-zinc-300"
                   }`}
                 >
-                  函数
+                  {DEMO_MODE ? "Function" : "函数"}
                 </button>
               </div>
               <select
@@ -476,7 +480,7 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
                 {languages.map((l) => (
                   <option key={l.id} value={l.id} disabled={!l.available}>
                     {l.label}
-                    {!l.available ? "（未安装）" : ""}
+                    {!l.available ? (DEMO_MODE ? " (unavailable)" : "（未安装）") : ""}
                   </option>
                 ))}
               </select>
@@ -488,14 +492,14 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
                 disabled={running || submitting || !!done || !currentMeta.available}
                 className="rounded-md border border-zinc-300 bg-white px-4 py-1 text-sm font-medium disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800"
               >
-                {running ? "运行中…" : "▶ 运行"}
+                {running ? (DEMO_MODE ? "Running…" : "运行中…") : (DEMO_MODE ? "Run" : "▶ 运行")}
               </button>
               <button
                 onClick={submit}
                 disabled={submitting || running || !!done || !currentMeta.available}
                 className="rounded-md bg-[var(--offer-primary)] px-4 py-1 text-sm font-medium text-white hover:bg-[var(--offer-primary-hover)] disabled:opacity-40"
               >
-                {submitting ? "判题中…" : "提交"}
+                {submitting ? (DEMO_MODE ? "Checking…" : "判题中…") : (DEMO_MODE ? "Submit" : "提交")}
               </button>
             </div>
           </div>
@@ -517,7 +521,7 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
               }}
             /> : (
               <textarea
-                aria-label="代码编辑器"
+                aria-label={DEMO_MODE ? "Code editor" : "代码编辑器"}
                 className="h-full w-full resize-none bg-zinc-900 p-4 font-mono text-sm text-white"
                 value={code}
                 readOnly={!!done}
@@ -554,15 +558,15 @@ function RunPanel({ out }: { out: JudgeResult }) {
   return (
     <div className="p-3 text-sm">
       <div className={`mb-2 font-medium ${allPass ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
-        {allPass ? `示例用例全部通过（${out.passed}/${out.total}）` : `示例用例未全过（${out.passed}/${out.total}）`}
+        {DEMO_MODE ? `Sample result: ${out.passed}/${out.total} tests passed` : allPass ? `示例用例全部通过（${out.passed}/${out.total}）` : `示例用例未全过（${out.passed}/${out.total}）`}
       </div>
       {out.results?.map((r) => (
         <div key={r.case} className="py-1 text-xs">
           <div className="flex gap-2">
             <span className={r.ok ? "text-emerald-500" : "text-red-500"}>{r.ok ? "✓" : "✗"}</span>
-            <span className="text-zinc-500">用例 {r.case}：</span>
-            {r.ok ? <span>输出 {formatJudgeValue(r.actual)}</span> : (
-              <span className="text-red-500">期望 {formatJudgeValue(r.expected)}</span>
+            <span className="text-zinc-500">{DEMO_MODE ? `Case ${r.case}:` : `用例 ${r.case}：`}</span>
+            {r.ok ? <span>{DEMO_MODE ? "Output" : "输出"} {formatJudgeValue(r.actual)}</span> : (
+              <span className="text-red-500">{DEMO_MODE ? "Expected" : "期望"} {formatJudgeValue(r.expected)}</span>
             )}
           </div>
           {!r.ok ? (
@@ -572,7 +576,7 @@ function RunPanel({ out }: { out: JudgeResult }) {
           ) : null}
         </div>
       ))}
-      <div className="mt-2 text-xs text-zinc-500">运行自测通过后再点「提交」进行完整判题（随机对拍 + 性能测试）。</div>
+      <div className="mt-2 text-xs text-zinc-500">{DEMO_MODE ? "Select Submit for a sample review. This demo uses simulated results." : "运行自测通过后再点「提交」进行完整判题（随机对拍 + 性能测试）。"}</div>
     </div>
   );
 }
@@ -580,42 +584,42 @@ function RunPanel({ out }: { out: JudgeResult }) {
 function DonePanel({ judge, review }: { judge: JudgeResult; review: Review }) {
   const final = judge.final;
   const finalInfo: Record<string, { text: string; cls: string }> = {
-    accepted: { text: "通过", cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400" },
-    wrong_answer: { text: "答案错误", cls: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400" },
-    timeout: { text: "超时（性能不达标）", cls: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400" },
-    runtime_error: { text: "运行错误", cls: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400" },
+    accepted: { text: (DEMO_MODE ? "Accepted" : "通过"), cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400" },
+    wrong_answer: { text: (DEMO_MODE ? "Wrong answer" : "答案错误"), cls: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400" },
+    timeout: { text: (DEMO_MODE ? "Time limit exceeded" : "超时（性能不达标）"), cls: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400" },
+    runtime_error: { text: (DEMO_MODE ? "Runtime error" : "运行错误"), cls: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400" },
   };
   const f = finalInfo[final] ?? { text: final, cls: "bg-zinc-100 text-zinc-700" };
   return (
     <div className="p-4 text-sm">
       <div className="flex items-center gap-3">
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${f.cls}`}>判定：{f.text}</span>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${f.cls}`}>{DEMO_MODE ? "Simulated result: " : "判定："}{f.text}</span>
         <span className="text-xs text-zinc-500">
-          示例 {judge.passed}/{judge.total} · 对拍 {judge.hidden?.passed ?? "-"}/{judge.hidden?.total ?? "-"} · 性能{" "}
+          {DEMO_MODE ? `Tests passed: ${judge.passed}/${judge.total}` : <>示例 {judge.passed}/{judge.total} · 对拍 {judge.hidden?.passed ?? "-"}/{judge.hidden?.total ?? "-"} · 性能{" "}
           {judge.performance?.verdict === "passed"
             ? `${judge.performance.elapsed_ms}ms`
             : judge.performance?.verdict === "timeout"
               ? "TLE"
-              : "—"}
+              : "—"}</>}
         </span>
       </div>
       {judge.hidden?.message && <div className="mt-2 text-xs text-zinc-500">{judge.hidden.message}</div>}
       <div className="mt-3 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/60">
-        <div className="mb-1 font-medium">AI 评审 · 得分 {review.score}/10</div>
+        <div className="mb-1 font-medium">{DEMO_MODE ? "Sample feedback · " : "AI 评审 · 得分 "}{review.score}/10</div>
         {review.highlight && review.highlight !== "无" && (
-          <div className="mb-1"><span className="font-medium text-emerald-600 dark:text-emerald-400">亮点：</span>{review.highlight}</div>
+          <div className="mb-1"><span className="font-medium text-emerald-600 dark:text-emerald-400">{DEMO_MODE ? "Strengths: " : "亮点："}</span>{review.highlight}</div>
         )}
         {review.issues.length > 0 && (
           <div className="mb-1">
-            <span className="font-medium text-red-600 dark:text-red-400">问题：</span>
+            <span className="font-medium text-red-600 dark:text-red-400">{DEMO_MODE ? "Issues: " : "问题："}</span>
             <ul className="ml-4 list-disc">
               {review.issues.map((x, i) => <li key={i}>{x}</li>)}
             </ul>
           </div>
         )}
-        <div className="mb-1"><span className="font-medium">复杂度：</span>{review.complexity}</div>
-        <div className="mb-1"><span className="font-medium">优化建议：</span>{review.optimization}</div>
-        <div><span className="font-medium">思路讲解：</span>{review.explanation}</div>
+        <div className="mb-1"><span className="font-medium">{DEMO_MODE ? "Complexity: " : "复杂度："}</span>{review.complexity}</div>
+        <div className="mb-1"><span className="font-medium">{DEMO_MODE ? "Suggestion: " : "优化建议："}</span>{review.optimization}</div>
+        <div><span className="font-medium">{DEMO_MODE ? "Approach: " : "思路讲解："}</span>{review.explanation}</div>
       </div>
     </div>
   );

@@ -96,8 +96,8 @@ function ResizableCodingFrame({ children }: { children: ReactNode }) {
       <div
         role="separator"
         aria-orientation="horizontal"
-        aria-label="拖动调整编辑器高度"
-        title="拖动调整高度"
+        aria-label={DEMO_MODE ? "Resize code editor" : "拖动调整编辑器高度"}
+        title={DEMO_MODE ? "Drag to resize" : "拖动调整高度"}
         className="absolute -top-1 left-0 right-0 z-10 flex h-3 cursor-ns-resize touch-none items-center justify-center"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -114,6 +114,12 @@ function ResizableCodingFrame({ children }: { children: ReactNode }) {
 export default function ChatPage() {
   const params = useParams();
   const sessionId = params.sessionId as string;
+  const [demoTarget, setDemoTarget] = useState("");
+  useEffect(() => {
+    if (!DEMO_MODE) return;
+    const query = new URLSearchParams(window.location.search);
+    setDemoTarget([query.get("role"), query.get("company")].filter(Boolean).join(" · "));
+  }, [sessionId]);
   const router = useRouter();
   const toast = useToast();
   const [info, setInfo] = useState<SessionInfo | null>(null);
@@ -389,13 +395,13 @@ export default function ChatPage() {
   function openReport() {
     if (openingReport) return;
     setOpeningReport(true);
-    window.location.assign(withBase(`/report/${sessionId}`));
+    window.location.assign(withBase(`/report/${DEMO_MODE ? 2 : sessionId}`));
   }
 
   async function quitInterview() {
     if (quitting || sending || streaming) return;
     const ok = window.confirm(
-      "确定中途退出本场面试吗？退出后不会生成完整报告，可随时再开一场。"
+      (DEMO_MODE ? "Leave this practice session and return to the dashboard?" : "确定中途退出本场面试吗？退出后不会生成完整报告，可随时再开一场。")
     );
     if (!ok) return;
     setQuitting(true);
@@ -404,7 +410,7 @@ export default function ChatPage() {
       window.location.assign(withBase("/dashboard"));
     } catch (e) {
       setQuitting(false);
-      alert(e instanceof Error ? e.message : "退出失败，请重试");
+      alert(e instanceof Error ? e.message : (DEMO_MODE ? "Unable to exit. Try again." : "退出失败，请重试"));
     }
   }
 
@@ -418,7 +424,7 @@ export default function ChatPage() {
         if (e instanceof ApiError && e.status === 401) {
           router.replace("/login");
         } else {
-          setLoadError(e instanceof Error ? e.message : "加载失败");
+          setLoadError(e instanceof Error ? e.message : (DEMO_MODE ? "Unable to load the interview" : "加载失败"));
           setDisconnected(true);
         }
       });
@@ -490,16 +496,17 @@ export default function ChatPage() {
           onToken: handleStreamToken,
           onDone: (raw) => handleStreamDone(raw as StreamDone),
           onError: (msg) =>
-            handleStreamError(typeof msg === "string" ? msg : "发送失败，请重试"),
+            handleStreamError(typeof msg === "string" ? msg : (DEMO_MODE ? "Unable to send. Try again." : "发送失败，请重试")),
         }
       );
     } catch (e) {
-      handleStreamError(e instanceof Error ? e.message : "发送失败，请刷新进度后重试");
+      handleStreamError(e instanceof Error ? e.message : (DEMO_MODE ? "Refresh the page and try again." : "发送失败，请刷新进度后重试"));
     }
   }
 
   async function onCodingSubmitted(_judge: unknown, _review: unknown, message: string) {
     setMsgs((m) => [...m, { role: "interviewer", text: message, kind: "coding" }]);
+    if (DEMO_MODE) return;
     try {
       const d = await api<SessionInfo>(`/api/interview/session/${sessionId}`);
       setInfo(d);
@@ -520,7 +527,7 @@ export default function ChatPage() {
   // answer may still advance to the next planned question.  The previous
   // `processing && rounds_used >= total_rounds` shortcut showed the report
   // panel while that next question was being generated, which made the page
-  // say "面试已结束" and then display another question.  Only an explicit
+  // say (DEMO_MODE ? "Interview complete" : "面试已结束") and then display another question.  Only an explicit
   // summarizing/terminal state may enter the finalizing UI.
   const isFinalizingStage = isSummarizing;
   const answeredTotal = info?.answered_total ?? ((info && info.stage !== "INTRO" ? 1 : 0) + (info?.rounds_used ?? 0));
@@ -540,6 +547,7 @@ export default function ChatPage() {
 
   const headerProgressText = (() => {
     if (!info) return "";
+    if (DEMO_MODE) return `Question ${currentQuestionIndex} of ${totalQuestions} · ${answeredTotal} answers`;
     if (isFinished || isSummarizing) return `已完成全部 ${totalQuestions || info.total_rounds} 题 · 共作答 ${answeredTotal} 轮`;
     if (info.stage === "INTRO") return `自我介绍 · 后续共 ${totalQuestions || info.total_rounds} 道主问`;
     const mainPart = totalQuestions > 0 ? `主问 ${currentQuestionIndex} / ${totalQuestions}` : `第 ${info.rounds_used + 1} 轮`;
@@ -558,12 +566,12 @@ export default function ChatPage() {
       />
 
       <header className={s.topbar}>
-        <div className={s.topbarBrand}><Link href="/dashboard" aria-label="返回工作台"><Logo size="sm" /></Link><span className={s.topbarDivider} /><Link href="/dashboard" className={s.backLink}>← 工作台</Link></div>
-        <div className={s.topbarTitle}><span className={s.liveDot} /><span>{!info ? "正在连接面试" : isAbandoned ? "已中途退出" : isFinalizingStage ? "正在生成报告" : isActive ? (info.current_stage_label ? `当前阶段：${info.current_stage_label}` : "面试进行中") : "面试已结束"}</span><span className={s.roundText}>{headerProgressText}</span></div>
-        <div className={s.topbarActions}>{isActive && <button type="button" onClick={quitInterview} disabled={quitting || sending || streaming || Boolean(info?.processing)}>{quitting ? "退出中…" : "中途退出"}</button>}<Link href="/interview/new">新建面试</Link></div>
+        {!DEMO_MODE && <div className={s.topbarBrand}><Link href="/dashboard" aria-label="返回工作台"><Logo size="sm" /></Link><span className={s.topbarDivider} /><Link href="/dashboard" className={s.backLink}>← 工作台</Link></div>}
+        <div className={s.topbarTitle}><span className={s.liveDot} /><span>{!info ? (DEMO_MODE ? "Connecting…" : "正在连接面试") : isAbandoned ? (DEMO_MODE ? "Exited" : "已中途退出") : isFinalizingStage ? (DEMO_MODE ? "Preparing report" : "正在生成报告") : isActive ? (info.current_stage_label ? DEMO_MODE ? info.current_stage_label : `当前阶段：${info.current_stage_label}` : (DEMO_MODE ? "In progress" : "面试进行中")) : (DEMO_MODE ? "Interview complete" : "面试已结束")}</span><span className={s.roundText}>{demoTarget || headerProgressText}</span></div>
+        <div className={s.topbarActions}>{isActive && <button type="button" onClick={quitInterview} disabled={quitting || sending || streaming || Boolean(info?.processing)}>{quitting ? (DEMO_MODE ? "Leaving…" : "退出中…") : (DEMO_MODE ? "Leave" : "中途退出")}</button>}<Link href="/interview/new">{DEMO_MODE ? "New interview" : "新建面试"}</Link></div>
       </header>
 
-      <div className={s.progressTrack} role="progressbar" aria-label="面试进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
+      <div className={s.progressTrack} role="progressbar" aria-label={DEMO_MODE ? "Interview progress" : "面试进度"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
         <div
           className={s.progressFill}
           style={{ width: `${progressPercent}%` }}
@@ -571,7 +579,7 @@ export default function ChatPage() {
       </div>
 
       {info?.stages && info.stages.length > 0 ? (
-        <div className={s.stageBar} aria-label="面试各阶段进度">
+        <div className={s.stageBar} aria-label={DEMO_MODE ? "Interview stages" : "面试各阶段进度"}>
           <div className={s.stageBarInner}>
             {info.stages.map((st, idx) => (
               <div key={`${st.key}-${idx}`} className={s.stageStep} data-status={st.status}>
@@ -614,17 +622,17 @@ export default function ChatPage() {
           <div className={s.paperArea}>
           <div className={s.paper}>
             <div className={s.paperHeading}>
-              <span>模拟面试{info?.current_stage_label ? ` · ${info.current_stage_label}` : ""}</span>
+              <span>{DEMO_MODE ? "Mock interview" : "模拟面试"}{info?.current_stage_label ? ` · ${info.current_stage_label}` : ""}</span>
               <span>
                 {info
-                  ? `总进度 ${progressPercent}% · 自我介绍 + ${totalQuestions || info.total_rounds} 道主问（含按需追问）`
-                  : "正在同步进度"}
+                  ? DEMO_MODE ? `${progressPercent}% complete · ${totalQuestions} main questions` : `总进度 ${progressPercent}% · 自我介绍 + ${totalQuestions || info.total_rounds} 道主问（含按需追问）`
+                  : (DEMO_MODE ? "Loading progress" : "正在同步进度")}
               </span>
             </div>
             {info?.adaptive_rounds && info.adaptive_reason ? (
               <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-blue-200/75 bg-gradient-to-r from-blue-50/85 via-indigo-50/65 to-cyan-50/80 px-3.5 py-2 text-xs text-blue-800">
                 <IconSparkles className="h-3.5 w-3.5 shrink-0 text-blue-600" />
-                <span className="truncate">{info.adaptive_reason}</span>
+                <span className={DEMO_MODE ? "leading-5" : "truncate"}>{info.adaptive_reason}</span>
               </div>
             ) : null}
             <div className={s.questionArea}>
@@ -647,8 +655,8 @@ export default function ChatPage() {
             <div className={s.answerArea}>
               {!isFinalizingStage && !isFinished && !isAbandoned ? (
                 <div className={s.answerHeading}>
-                  <h2>你的回答<span>YOUR ANSWER</span></h2>
-                  <span>{input.trim().length} 字</span>
+                  <h2>{DEMO_MODE ? "Your answer" : <>你的回答<span>YOUR ANSWER</span></>}</h2>
+                  <span>{input.trim().length} {DEMO_MODE ? "characters" : "字"}</span>
                 </div>
               ) : null}
 
@@ -659,7 +667,7 @@ export default function ChatPage() {
                   <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-zinc-200 py-8 dark:border-zinc-700">
                     <span className="inline-flex items-center gap-1.5 text-sm text-zinc-500">
                       <IconSparkles className="h-4 w-4 text-sky-500" />
-                      {isAbandoned ? "本场已中途退出" : "面试已结束"}
+                      {isAbandoned ? (DEMO_MODE ? "Session ended" : "本场已中途退出") : (DEMO_MODE ? "Interview complete" : "面试已结束")}
                     </span>
                     {!isAbandoned ? (
                       <button
@@ -668,14 +676,14 @@ export default function ChatPage() {
                         disabled={openingReport}
                         className="rounded-xl bg-sky-600 px-5 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-70"
                       >
-                        {openingReport ? "正在打开报告…" : "查看面试报告"}
+                        {openingReport ? (DEMO_MODE ? "Opening report…" : "正在打开报告…") : (DEMO_MODE ? "View report" : "查看面试报告")}
                       </button>
                     ) : (
                       <Link
                         href="/interview/new"
                         className="rounded-xl bg-sky-600 px-5 py-2 text-sm font-medium text-white hover:bg-sky-500"
                       >
-                        再开一场
+                        {DEMO_MODE ? "Start again" : "再开一场"}
                       </Link>
                     )}
                   </div>
@@ -686,7 +694,7 @@ export default function ChatPage() {
                         <span className="typing-dot" />
                         <span className="typing-dot" />
                         <span className="typing-dot" />
-                        正在评估你的回答，准备下一问…
+                        {DEMO_MODE ? "Preparing your next question…" : "正在评估你的回答，准备下一问…"}
                       </div>
                     ) : null}
                     <div className={s.composerArea}>
@@ -705,7 +713,7 @@ export default function ChatPage() {
               </div>
 
               {!isFinalizingStage && !isFinished && !isAbandoned ? (
-                <p className={s.keyboardHint}><span><kbd>Enter</kbd> 发送 · <kbd>Shift + Enter</kbd> 换行</span><span>先组织思路，再从容回答。</span></p>
+                <p className={s.keyboardHint}><span><kbd>Enter</kbd> {DEMO_MODE ? "to send" : "发送"} · <kbd>Shift + Enter</kbd> {DEMO_MODE ? "for a new line" : "换行"}</span><span>{DEMO_MODE ? "Take a moment to plan your answer." : "先组织思路，再从容回答。"}</span></p>
               ) : null}
             </div>
           </div>
@@ -716,12 +724,12 @@ export default function ChatPage() {
       <footer className={s.footer}>
         <span>
           {totalQuestions > 0
-            ? <>主问进度 <b>{Math.min(currentQuestionIndex, totalQuestions)}/{totalQuestions}</b> · 累计已作答 <b>{answeredTotal}</b> 轮（含自我介绍与追问）</>
-            : <>累计已作答 <b>{answeredTotal}</b> 轮</>}
+            ? DEMO_MODE ? <>Question {currentQuestionIndex}/{totalQuestions} · {answeredTotal} answers</> : <>主问进度 <b>{Math.min(currentQuestionIndex, totalQuestions)}/{totalQuestions}</b> · 累计已作答 <b>{answeredTotal}</b> 轮（含自我介绍与追问）</>
+            : DEMO_MODE ? <>{answeredTotal} answers</> : <>累计已作答 <b>{answeredTotal}</b> 轮</>}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />
-          {sending ? "正在提交回答" : isFinished || isAbandoned ? "本场记录已保存" : input.trim() ? "草稿已保存在本机" : "准备好后开始回答"}
+          {sending ? (DEMO_MODE ? "Sending answer" : "正在提交回答") : isFinished || isAbandoned ? (DEMO_MODE ? "Session saved" : "本场记录已保存") : input.trim() ? (DEMO_MODE ? "Draft saved in this browser" : "草稿已保存在本机") : (DEMO_MODE ? "Answer when you are ready" : "准备好后开始回答")}
         </span>
       </footer>
     </div>

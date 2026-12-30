@@ -1,5 +1,7 @@
 "use client";
 
+import { DEMO_MODE } from "@/lib/demo";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -37,12 +39,14 @@ function fmtTime(iso: string): string {
 
 function fmtCost(v: number): string {
   const n = Number(v) || 0;
+  if (DEMO_MODE) return `CNY ${n.toFixed(2)}`;
   if (n === 0) return "0.00 元";
   if (n < 0.01) return `${n.toFixed(4)} 元`;
   return `${n.toFixed(2)} 元`;
 }
 
 function fmtTokens(n: number): string {
+  if (DEMO_MODE) return n.toLocaleString("en-US");
   if (n >= 10000) return `${(n / 10000).toFixed(1)}万`;
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
   return String(n);
@@ -67,12 +71,12 @@ export default function UsagePage() {
   if (error) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <div className="text-sm text-red-600 dark:text-red-400">加载失败：{error}</div>
+        <div className="text-sm text-red-600 dark:text-red-400">{DEMO_MODE ? "Unable to load: " : "加载失败："}{error}</div>
         <button
           onClick={() => window.location.reload()}
           className="rounded-lg border border-zinc-300 px-5 py-2 text-sm text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
-          重试
+          {DEMO_MODE ? "Retry" : "重试"}
         </button>
       </div>
     );
@@ -80,7 +84,7 @@ export default function UsagePage() {
 
   if (!data) {
     return (
-      <div className="flex flex-1 items-center justify-center text-zinc-500">加载中…</div>
+      <div className="flex flex-1 items-center justify-center text-zinc-500">{DEMO_MODE ? "Loading…" : "加载中…"}</div>
     );
   }
 
@@ -88,31 +92,31 @@ export default function UsagePage() {
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-6 py-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          用量查询
+          {DEMO_MODE ? "Model Usage" : "用量查询"}
         </h1>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card className="flex flex-col items-center p-4 text-center">
-          <div className="text-xs text-zinc-500 dark:text-zinc-400">累计花费</div>
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">{DEMO_MODE ? "Total cost" : "累计花费"}</div>
           <div className="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
             {fmtCost(data.total_cost_yuan)}
           </div>
         </Card>
         <Card className="flex flex-col items-center p-4 text-center">
-          <div className="text-xs text-zinc-500 dark:text-zinc-400">输入 Token</div>
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">{DEMO_MODE ? "Input tokens" : "输入 Token"}</div>
           <div className="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
             {fmtTokens(data.total_input_tokens)}
           </div>
         </Card>
         <Card className="flex flex-col items-center p-4 text-center">
-          <div className="text-xs text-zinc-500 dark:text-zinc-400">输出 Token</div>
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">{DEMO_MODE ? "Output tokens" : "输出 Token"}</div>
           <div className="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
             {fmtTokens(data.total_output_tokens)}
           </div>
         </Card>
         <Card className="flex flex-col items-center p-4 text-center">
-          <div className="text-xs text-zinc-500 dark:text-zinc-400">面试场次</div>
+          <div className="text-xs text-zinc-500 dark:text-zinc-400">{DEMO_MODE ? "Interviews" : "面试场次"}</div>
           <div className="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
             {data.session_count}
           </div>
@@ -122,10 +126,10 @@ export default function UsagePage() {
       <Card className="p-5">
         <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
           <IconReport className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-          最近面试
+          {DEMO_MODE ? "Recent interviews" : "最近面试"}
         </h2>
         {data.recent.length === 0 ? (
-          <div className="py-8 text-center text-sm text-zinc-400 dark:text-zinc-500">暂无面试用量</div>
+          <div className="py-8 text-center text-sm text-zinc-400 dark:text-zinc-500">{DEMO_MODE ? "No per-interview usage available" : "暂无面试用量"}</div>
         ) : (
           <div className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
             {data.recent.map((r) => (

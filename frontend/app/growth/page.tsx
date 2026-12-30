@@ -1,5 +1,8 @@
 "use client";
 
+import { SampleProgress } from "@/components/demo/Insights";
+import { DEMO_MODE } from "@/lib/demo";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -138,6 +141,10 @@ function practiceHref(s: PracticeSuggestion | SkillTag, title?: string) {
 }
 
 export default function GrowthPage() {
+  return DEMO_MODE ? <SampleProgress /> : <GrowthPageContent />;
+}
+
+function GrowthPageContent() {
   const toast = useToast();
   const [data, setData] = useState<GrowthRes | null>(null);
   const [error, setError] = useState("");

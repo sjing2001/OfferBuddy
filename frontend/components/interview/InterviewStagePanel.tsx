@@ -1,15 +1,17 @@
 "use client";
 
+import { DEMO_MODE } from "@/lib/demo";
+
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 import type { ChatMsg } from "./MessageTimeline";
 import s from "./InterviewWorkspace.module.css";
 
 const STAGE_LABEL: Record<string, string> = {
-  INTRO: "自我介绍",
-  ASKING: "项目与技术问答",
-  SUMMARIZING: "总结与报告",
-  FINISHED: "已结束",
+  INTRO: (DEMO_MODE ? "Introduction" : "自我介绍"),
+  ASKING: (DEMO_MODE ? "Technical interview" : "项目与技术问答"),
+  SUMMARIZING: (DEMO_MODE ? "Report" : "总结与报告"),
+  FINISHED: (DEMO_MODE ? "Completed" : "已结束"),
 };
 
 type Props = {
@@ -55,29 +57,29 @@ export default function InterviewStagePanel({
 
   let badgeText = "—";
   if (stage === "INTRO") {
-    badgeText = "开场";
+    badgeText = (DEMO_MODE ? "Intro" : "开场");
   } else if (summarizing || finished) {
-    badgeText = "终评";
+    badgeText = (DEMO_MODE ? "Final" : "终评");
   } else if (currentQuestionIndex > 0) {
     badgeText = String(currentQuestionIndex).padStart(2, "0");
   } else if (totalRounds) {
     badgeText = String(Math.min(roundsUsed + 1, totalRounds)).padStart(2, "0");
   }
 
-  let subtitle = STAGE_LABEL[stage] ?? "正在加载题目";
+  let subtitle = STAGE_LABEL[stage] ?? (DEMO_MODE ? "Loading questions" : "正在加载题目");
   if (summarizing) {
-    subtitle = "总结与报告";
+    subtitle = (DEMO_MODE ? "Report" : "总结与报告");
   } else if (stage === "INTRO") {
-    subtitle = "开场环节 · 自我介绍";
+    subtitle = (DEMO_MODE ? "Introduction" : "开场环节 · 自我介绍");
   } else if (stage === "ASKING") {
     const stageName = currentStageLabel || STAGE_LABEL[stage];
-    const inStage = currentStageTotal > 0 && currentStageIndex > 0 ? ` · 本阶段第 ${currentStageIndex}/${currentStageTotal} 题` : "";
-    const inTotal = totalQuestions > 0 && currentQuestionIndex > 0 ? `（主问 ${currentQuestionIndex}/${totalQuestions}）` : "";
+    const inStage = currentStageTotal > 0 && currentStageIndex > 0 ? DEMO_MODE ? ` · ${currentStageIndex}/${currentStageTotal}` : ` · 本阶段第 ${currentStageIndex}/${currentStageTotal} 题` : "";
+    const inTotal = totalQuestions > 0 && currentQuestionIndex > 0 ? DEMO_MODE ? ` · Question ${currentQuestionIndex}/${totalQuestions}` : `（主问 ${currentQuestionIndex}/${totalQuestions}）` : "";
     subtitle = `${stageName}${inStage}${inTotal}`;
   }
 
   return (
-    <section className={s.questionSheet} aria-label="当前面试题目">
+    <section className={s.questionSheet} aria-label={DEMO_MODE ? "Current question" : "当前面试题目"}>
       <div className={s.questionMeta}>
         <span className={s.questionNumber} data-compact={stage === "INTRO" || summarizing || finished ? "1" : undefined}>
           {badgeText}
@@ -93,7 +95,7 @@ export default function InterviewStagePanel({
                     ? `FOLLOW-UP #${currentFollowupRound}`
                     : "CURRENT QUESTION"}
             </span>
-            {stage === "ASKING" && currentFollowupRound > 0 ? (
+            {!DEMO_MODE && stage === "ASKING" && currentFollowupRound > 0 ? (
               <span className={s.followupPill}>第 {currentFollowupRound} 次追问</span>
             ) : null}
           </div>
@@ -102,21 +104,21 @@ export default function InterviewStagePanel({
         <span className={s.interviewerState}>
           <i />
           {abandoned
-            ? "已退出"
+            ? (DEMO_MODE ? "Exited" : "已退出")
             : finished
-              ? "已完成"
+              ? (DEMO_MODE ? "Completed" : "已完成")
               : summarizing
-                ? "正在整理报告"
+                ? (DEMO_MODE ? "Preparing report" : "正在整理报告")
                 : streaming
-                  ? "面试官正在提问"
-                  : "AI 面试官"}
+                  ? (DEMO_MODE ? "Asking a question" : "面试官正在提问")
+                  : (DEMO_MODE ? "AI interviewer" : "AI 面试官")}
         </span>
       </div>
 
-      <div className={s.questionText} role="region" aria-label="题目正文" tabIndex={0} aria-live={streaming ? "off" : "polite"}>
+      <div className={s.questionText} role="region" aria-label={DEMO_MODE ? "Question" : "题目正文"} tabIndex={0} aria-live={streaming ? "off" : "polite"}>
         {finished ? (
           <p className="text-[16px] leading-relaxed text-slate-500">
-            {abandoned ? "本场已中途退出，没有生成完整报告。" : "本场面试已结束，报告已生成。"}
+            {abandoned ? (DEMO_MODE ? "The session ended early." : "本场已中途退出，没有生成完整报告。") : (DEMO_MODE ? "Your report is ready." : "本场面试已结束，报告已生成。")}
           </p>
         ) : summarizing ? (
           <p className="text-[16px] leading-relaxed text-slate-500">
@@ -138,7 +140,7 @@ export default function InterviewStagePanel({
             </div>
           )
         ) : (
-          <p className="text-sm text-slate-400">等待面试官开场…</p>
+          <p className="text-sm text-slate-400">{DEMO_MODE ? "Waiting for the interviewer…" : "等待面试官开场…"}</p>
         )}
       </div>
     </section>
