@@ -4,6 +4,7 @@ import Editor, { loader } from "@monaco-editor/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { api, newSubmissionId } from "@/lib/api";
+import { DEMO_MODE } from "@/lib/demo";
 import { loadDraft, saveDraft } from "@/lib/drafts";
 
 // 国内镜像加载 Monaco（默认 jsdelivr 在国内不稳定）
@@ -285,6 +286,7 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
   const versionRef = useRef(version);
   useEffect(() => { versionRef.current = version; }, [version]);
 
+
   useEffect(() => {
     codeCache.current[cacheKey(mode, lang)] = code;
     saveDraft(`code:${sessionId}:${problem.slug}:${mode}:${lang}`, code);
@@ -498,7 +500,8 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
             </div>
           </div>
           <div className="min-h-0 flex-1">
-            <Editor
+            {/* The static preview works without a third-party editor CDN. */}
+            {!DEMO_MODE ? <Editor
               height="100%"
               language={currentMeta.monaco}
               theme="vs-dark"
@@ -512,7 +515,16 @@ export default function CodeEditor({ sessionId, version, problem, onSubmitted }:
                 tabSize: 4,
                 readOnly: !!done,
               }}
-            />
+            /> : (
+              <textarea
+                aria-label="代码编辑器"
+                className="h-full w-full resize-none bg-zinc-900 p-4 font-mono text-sm text-white"
+                value={code}
+                readOnly={!!done}
+                spellCheck={false}
+                onChange={event => setCode(event.target.value)}
+              />
+            )}
           </div>
 
           <div ref={bottomRef} className="max-h-[45%] overflow-y-auto border-t border-zinc-200 dark:border-zinc-800">

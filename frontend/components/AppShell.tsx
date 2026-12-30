@@ -86,8 +86,9 @@ function SampleShell({ children }: { children: ReactNode }) {
       <div lang="en" className="app-canvas flex min-h-screen flex-col">
         <header className="border-b border-[var(--offer-line)] bg-white print:hidden">
           <nav aria-label="Sample interview" className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-4 sm:px-6">
-            <Logo size="sm" />
-            <div className="flex gap-4 text-sm font-medium sm:ml-auto">
+            <Link href="/" aria-label="OfferBuddy home"><Logo size="sm" /></Link>
+            <div className="flex flex-wrap gap-4 text-sm font-medium sm:ml-auto">
+              <Link href="/dashboard" className="text-slate-600 hover:text-blue-700">Dashboard</Link>
               <Link href="/report/2" aria-current={report ? "page" : undefined} className="text-slate-600 hover:text-blue-700 aria-[current=page]:text-blue-700">
                 Interview Report
               </Link>
@@ -100,6 +101,29 @@ function SampleShell({ children }: { children: ReactNode }) {
         <main id="main-content">{children}</main>
       </div>
     </ToastProvider>
+  );
+}
+
+const sampleLinks = [
+  { href: "/dashboard", label: "工作台" },
+  { href: "/interview/1", label: "项目深挖" },
+  { href: "/interview/3", label: "在线编程" },
+  { href: "/minutes", label: "实战复盘" },
+  { href: "/report/2", label: "Interview Report" },
+  { href: "/review-book", label: "Review List" },
+];
+
+function SampleNavigation() {
+  const pathname = usePathname().replace(/\/$/, "");
+  return (
+    <nav aria-label="演示导航" className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-b border-blue-100 bg-white px-4 py-3 text-sm font-medium">
+      {sampleLinks.map(({ href, label }) => (
+        <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+          className="text-slate-600 hover:text-blue-700 aria-[current=page]:text-blue-700">
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -234,6 +258,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
         </nav>
 
         <main id="main-content" className={s.main}>
+          {DEMO_MODE && <SampleNavigation />}
           {children}
         </main>
         {!DEMO_MODE ? <OnboardingModal /> : null}
@@ -271,6 +296,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               : "flex h-full min-h-0 flex-1 flex-col"
           }
         >
+          {DEMO_MODE && fullscreen && <SampleNavigation />}
           {children}
         </div>
       </ToastProvider>

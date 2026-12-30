@@ -14,7 +14,7 @@ import { Badge, ErrorBanner, IconSparkles, Logo } from "@/components/ui";
 import s from "@/components/interview/InterviewWorkspace.module.css";
 import { useToast } from "@/components/Toast";
 import { ApiError, api, getToken, newSubmissionId } from "@/lib/api";
-import { withBase } from "@/lib/demo";
+import { DEMO_MODE, withBase } from "@/lib/demo";
 import { friendlyInterviewError } from "@/lib/interviewError";
 import { streamPost } from "@/lib/sse";
 import { useInterviewWebSocket } from "@/hooks/useInterviewWebSocket";
@@ -342,7 +342,7 @@ export default function ChatPage() {
   );
 
   const wsEnabled =
-    !!info && !finalizing && info.status === "active" && info.stage !== "FINISHED" && info.stage !== "SUMMARIZING";
+    !DEMO_MODE && !!info && !finalizing && info.status === "active" && info.stage !== "FINISHED" && info.stage !== "SUMMARIZING";
 
   const { resync, sendAnswer } = useInterviewWebSocket(
     sessionId,

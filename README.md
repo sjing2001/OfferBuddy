@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nickhuuu.github.io/OfferBuddy/"><img src="assets/readme/btn-demo.svg" width="224" height="54" alt="在线体验 Demo" /></a>
+  <a href="https://sjing2001.github.io/OfferBuddy/"><img src="assets/readme/btn-demo.svg" width="224" height="54" alt="在线体验 Demo" /></a>
   <a href="https://nickhuuu.github.io/OfferBuddy/guide"><img src="assets/readme/btn-guide.svg" width="224" height="54" alt="如何写到简历" /></a>
   <br>
   <br>
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nickhuuu.github.io/OfferBuddy/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563EB?logo=githubpages&logoColor=white" alt="Live Frontend Demo"></a>
+  <a href="https://sjing2001.github.io/OfferBuddy/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563EB?logo=githubpages&logoColor=white" alt="Live Frontend Demo"></a>
   <a href="https://github.com/nickhuuu/OfferBuddy/actions/workflows/ci.yml"><img src="https://github.com/nickhuuu/OfferBuddy/actions/workflows/ci.yml/badge.svg" alt="构建与启动检查"></a>
   <a href="#开源许可"><img src="https://img.shields.io/badge/License-MIT-0EA5E9" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
@@ -36,7 +36,9 @@
   <img src="https://img.shields.io/badge/Multi--Agent%20%2B%20GraphRAG%20%2B%20MCP-4F46E5" alt="Multi-Agent + GraphRAG + MCP">
 </p>
 
-> **🌐 在线功能预览**包含工作台、开练、模拟面试与复盘等页面交互。按「快速开始」部署后即可接入模型并运行完整流程。 [打开前端 Demo](https://nickhuuu.github.io/OfferBuddy/)
+> **🌐 在线功能预览**包含工作台、开练、模拟面试与复盘等页面交互。按「快速开始」部署后即可接入模型并运行完整流程。 [完整演示](https://sjing2001.github.io/OfferBuddy/) · [英文面试报告与间隔复习](https://sjing2001.github.io/OfferBuddy/report/2/)
+
+> **Fork extension** · [Try the English demo](https://sjing2001.github.io/OfferBuddy/report/2/) and select **Save** on any question. Open **Review List**, reveal the answer, and rate your recall to schedule the next review. Progress stays in your browser. The demo uses sample interview data and simulated judging results. [Original project](https://github.com/nickhuuu/OfferBuddy) · [Changes in this fork](https://github.com/sjing2001/OfferBuddy/pull/1)
 
 <br />
 
